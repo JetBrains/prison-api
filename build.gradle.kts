@@ -95,6 +95,22 @@ kotlin {
   kotlinDaemonJvmArgs = listOf("-Xmx1g", "-Xms256m", "-XX:+UseParallelGC")
 }
 
+val kotlinRepoUrlOverride = providers.gradleProperty("kotlin_repo_url").orElse("N/A")
+val kotlinVersionOverride = providers.gradleProperty("kotlin_version").orElse("N/A")
+
+repositories {
+  if (kotlinRepoUrlOverride.get().isNotEmpty() && kotlinVersionOverride.get().isNotEmpty()) {
+    exclusiveContent {
+      forRepository {
+        maven(kotlinRepoUrlOverride)
+      }
+      filter {
+        includeVersionByRegex("org.jetbrains.kotlin", ".*", kotlinVersionOverride.get())
+      }
+    }
+  }
+}
+
 val kotlinLanguageVersionOverride =
   providers.gradleProperty("kotlin_language_version")
     .map(KotlinVersion::fromVersion)
